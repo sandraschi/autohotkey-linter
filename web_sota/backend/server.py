@@ -15,7 +15,13 @@ app = FastAPI(title="ahk-lint API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://127.0.0.1:11077",
+        "http://localhost:11077",
+        "tauri://localhost",
+        "http://tauri.localhost",
+        "https://tauri.localhost",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -46,20 +52,63 @@ PAPER_DATA = {
     "arxiv_url": None,
     "review_status": "Draft -- not yet submitted",
     "review_history": [
-        {"round": 1, "verdict": "REJECT", "note": "Fabricated arXiv citation and a fictional experiment were found and removed."},
+        {
+            "round": 1,
+            "verdict": "REJECT",
+            "note": "Fabricated arXiv citation and a fictional experiment were found and removed.",
+        },
         {"round": 2, "verdict": "WEAK ACCEPT", "note": "Two unverified citations flagged."},
-        {"round": 3, "verdict": "ACCEPT (self-review only)", "note": "Citations verified real; 3 minor mechanical citation errors remain (wrong author name, 2 orphaned bib entries)."},
+        {
+            "round": 3,
+            "verdict": "ACCEPT (self-review only)",
+            "note": "Citations verified real; 3 minor mechanical citation errors remain (wrong author name, 2 orphaned bib entries).",
+        },
     ],
 }
 
 CHECKS_DATA = [
-    {"module": "V1SyntaxCheck", "description": "Common v1-to-v2 syntax conversions (assignment, MsgBox, ToolTip, control flow, variable dereferencing)", "pattern_count": 10, "has_auto_fix": True},
-    {"module": "CommandRulesCheck", "description": "Regex/declarative rules for every AHK v1 command mapped to v2 equivalent", "pattern_count": 167, "has_auto_fix": False},
-    {"module": "FunctionRenamesCheck", "description": "Renamed built-in functions (LV_Add -> ListView.Add, etc.)", "pattern_count": 45, "has_auto_fix": False},
-    {"module": "OldObjectModelCheck", "description": "Legacy pseudo-arrays (Array%i%), ComObj* functions, pre-v2 COM patterns", "pattern_count": 12, "has_auto_fix": False},
-    {"module": "SafetyCheck", "description": "Dangerous patterns (NoEnv, unguarded file operations)", "pattern_count": 8, "has_auto_fix": False},
-    {"module": "StyleCheck", "description": "Deprecated directives and formatting issues", "pattern_count": 6, "has_auto_fix": False},
-    {"module": "DeadCodeCheck", "description": "Unreachable code after Exit or Return", "pattern_count": 2, "has_auto_fix": False},
+    {
+        "module": "V1SyntaxCheck",
+        "description": "Common v1-to-v2 syntax conversions (assignment, MsgBox, ToolTip, control flow, variable dereferencing)",
+        "pattern_count": 10,
+        "has_auto_fix": True,
+    },
+    {
+        "module": "CommandRulesCheck",
+        "description": "Regex/declarative rules for every AHK v1 command mapped to v2 equivalent",
+        "pattern_count": 167,
+        "has_auto_fix": False,
+    },
+    {
+        "module": "FunctionRenamesCheck",
+        "description": "Renamed built-in functions (LV_Add -> ListView.Add, etc.)",
+        "pattern_count": 45,
+        "has_auto_fix": False,
+    },
+    {
+        "module": "OldObjectModelCheck",
+        "description": "Legacy pseudo-arrays (Array%i%), ComObj* functions, pre-v2 COM patterns",
+        "pattern_count": 12,
+        "has_auto_fix": False,
+    },
+    {
+        "module": "SafetyCheck",
+        "description": "Dangerous patterns (NoEnv, unguarded file operations)",
+        "pattern_count": 8,
+        "has_auto_fix": False,
+    },
+    {
+        "module": "StyleCheck",
+        "description": "Deprecated directives and formatting issues",
+        "pattern_count": 6,
+        "has_auto_fix": False,
+    },
+    {
+        "module": "DeadCodeCheck",
+        "description": "Unreachable code after Exit or Return",
+        "pattern_count": 2,
+        "has_auto_fix": False,
+    },
 ]
 
 
@@ -103,7 +152,11 @@ async def fix(req: FixRequest):
         tmp = Path(f.name)
     try:
         fixed, new_content = linter.fix_file(tmp)
-        return {"fixed": fixed, "source": new_content, "message": "Code is clean" if not fixed else "Auto-fix applied"}
+        return {
+            "fixed": fixed,
+            "source": new_content,
+            "message": "Code is clean" if not fixed else "Auto-fix applied",
+        }
     finally:
         tmp.unlink(missing_ok=True)
 
