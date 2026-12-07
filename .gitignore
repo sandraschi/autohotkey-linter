@@ -7,3 +7,7 @@ __pycache__/
 # Runtime logs
 *.log
 
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
